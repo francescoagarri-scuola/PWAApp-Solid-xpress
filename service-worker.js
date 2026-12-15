@@ -1,9 +1,9 @@
 // Service worker di Solid Xpress.
-// Strategia: i file dell'app vengono messi in cache all'installazione
-// e serviti dalla cache (cache first); se un file non e' in cache si usa la rete.
+// Strategia: network first. Si prova sempre la rete (cosi' gli aggiornamenti arrivano subito)
+// e si usa la cache solo se si e' offline.
 // Quando cambi un file dell'app, aumenta il numero di CACHE_VERSION.
 
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE_NAME = `solid-xpress-${CACHE_VERSION}`;
 
 // Percorsi relativi alla posizione di questo file, cosi' funzionano
@@ -42,7 +42,7 @@ const FILE_DA_SALVARE = [
 
 self.addEventListener("install", (evento) => {
   evento.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(FILE_DA_SALVARE))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(FILE_DA_SALVARE.map((f) => new Request(f, { cache: "reload" }))))
   );
   self.skipWaiting();
 });
@@ -67,20 +67,19 @@ self.addEventListener("fetch", (evento) => {
   if (new URL(richiesta.url).origin !== self.location.origin) return;
 
   evento.respondWith(
-    caches.match(richiesta).then((inCache) => {
-      if (inCache) return inCache;
-      return fetch(richiesta)
-        .then((risposta) => {
-          if (risposta.ok) {
-            const copia = risposta.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(richiesta, copia));
-          }
-          return risposta;
-        })
-        .catch(() => {
-          // Offline e file non in cache: per le pagine si torna all'indice.
+    fetch(richiesta, { cache: "no-cache" })
+      .then((risposta) => {
+        if (risposta.ok) {
+          const copia = risposta.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(richiesta, copia));
+        }
+        return risposta;
+      })
+      .catch(() =>
+        caches.match(richiesta).then((inCache) => {
+          if (inCache) return inCache;
           if (richiesta.mode === "navigate") return caches.match("./index.html");
-        });
-    })
+        })
+      )
   );
 });
