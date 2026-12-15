@@ -1,0 +1,42 @@
+[
+ {
+  "CF": "TSTVND85C03H223D",
+  "id_venditore": "V1",
+  "nominativo": {
+   "nome": "Giulia",
+   "cognome": "Bianchi"
+  },
+  "mail": "giulia.bianchi@example.com",
+  "telefono": "3330000011",
+  "partita_iva": "01234567890",
+  "data_registrazione": "2026-08-10",
+  "valutazione_media": 5.0,
+  "indirizzo": {
+   "via": "Via Dante",
+   "n_civico": "3",
+   "CAP": "42122",
+   "città": "Reggio nell'Emilia",
+   "provincia": "RE"
+  }
+ },
+ {
+  "CF": "TSTVND88D04H223E",
+  "id_venditore": "V2",
+  "nominativo": {
+   "nome": "Luca",
+   "cognome": "Gialli"
+  },
+  "mail": "luca.gialli@example.com",
+  "telefono": "3330000012",
+  "partita_iva": "09876543210",
+  "data_registrazione": "2026-08-20",
+  "valutazione_media": 4.0,
+  "indirizzo": {
+   "via": "Via Verdi",
+   "n_civico": "21",
+   "CAP": "43121",
+   "città": "Parma",
+   "provincia": "PR"
+  }
+ }
+]

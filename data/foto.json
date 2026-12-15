@@ -1,0 +1,58 @@
+[
+ {
+  "id_foto": "F1",
+  "url": "img/F1.svg",
+  "ordine": 1,
+  "didascalia": "Davanti",
+  "id_articolo": "A1"
+ },
+ {
+  "id_foto": "F2",
+  "url": "img/F2.svg",
+  "ordine": 2,
+  "didascalia": "Dettaglio",
+  "id_articolo": "A1"
+ },
+ {
+  "id_foto": "F3",
+  "url": "img/F3.svg",
+  "ordine": 1,
+  "didascalia": "Paio",
+  "id_articolo": "A2"
+ },
+ {
+  "id_foto": "F4",
+  "url": "img/F4.svg",
+  "ordine": 1,
+  "didascalia": "Fronte",
+  "id_articolo": "A3"
+ },
+ {
+  "id_foto": "F5",
+  "url": "img/F5.svg",
+  "ordine": 1,
+  "didascalia": "Fronte",
+  "id_articolo": "A4"
+ },
+ {
+  "id_foto": "F6",
+  "url": "img/F6.svg",
+  "ordine": 2,
+  "didascalia": "Retro",
+  "id_articolo": "A4"
+ },
+ {
+  "id_foto": "F7",
+  "url": "img/F7.svg",
+  "ordine": 1,
+  "didascalia": "Acceso",
+  "id_articolo": "A5"
+ },
+ {
+  "id_foto": "F8",
+  "url": "img/F8.svg",
+  "ordine": 1,
+  "didascalia": "Fronte",
+  "id_articolo": "A6"
+ }
+]

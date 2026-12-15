@@ -1,0 +1,18 @@
+[
+ {
+  "id_ordine": "O1",
+  "data_ordine": "2026-10-22",
+  "stato_ordine": "consegnato",
+  "importo_totale": 44.9,
+  "note": "",
+  "CF_acquirente": "TSTACQ90A01H223B"
+ },
+ {
+  "id_ordine": "O2",
+  "data_ordine": "2026-10-30",
+  "stato_ordine": "consegnato",
+  "importo_totale": 241.5,
+  "note": "Citofonare",
+  "CF_acquirente": "TSTACQ91B02H223C"
+ }
+]

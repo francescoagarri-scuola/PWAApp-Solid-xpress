@@ -1,0 +1,26 @@
+[
+ {
+  "id_spedizione": "SP1",
+  "corriere": "BRT",
+  "codice_tracking": "BRT0001",
+  "stato_spedizione": "consegnata",
+  "data_spedizione": "2026-10-23",
+  "costo_spedizione": 4.9,
+  "data_consegna_prevista": "2026-10-26",
+  "indirizzo_consegna": "Via Roma 10, 42121 Reggio nell'Emilia",
+  "id_ordine": "O1",
+  "id_venditore": "V1"
+ },
+ {
+  "id_spedizione": "SP2",
+  "corriere": "GLS",
+  "codice_tracking": "GLS0002",
+  "stato_spedizione": "consegnata",
+  "data_spedizione": "2026-10-31",
+  "costo_spedizione": 6.5,
+  "data_consegna_prevista": "2026-11-04",
+  "indirizzo_consegna": "Via Emilia 5, 41121 Modena",
+  "id_ordine": "O2",
+  "id_venditore": "V2"
+ }
+]

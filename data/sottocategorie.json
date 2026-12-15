@@ -1,0 +1,38 @@
+[
+ {
+  "id_sottocategoria": "S1",
+  "nome": "Giacche",
+  "descrizione": "Giacche e cappotti",
+  "categoria": "Abbigliamento"
+ },
+ {
+  "id_sottocategoria": "S2",
+  "nome": "Scarpe",
+  "descrizione": "Scarpe e sneakers",
+  "categoria": "Abbigliamento"
+ },
+ {
+  "id_sottocategoria": "S3",
+  "nome": "Audio",
+  "descrizione": "Cuffie e casse",
+  "categoria": "Elettronica"
+ },
+ {
+  "id_sottocategoria": "S4",
+  "nome": "Smartphone",
+  "descrizione": "Telefoni e tablet",
+  "categoria": "Elettronica"
+ },
+ {
+  "id_sottocategoria": "S5",
+  "nome": "Illuminazione",
+  "descrizione": "Lampade",
+  "categoria": "Casa"
+ },
+ {
+  "id_sottocategoria": "S6",
+  "nome": "Accessori",
+  "descrizione": "Zaini e borse",
+  "categoria": "Abbigliamento"
+ }
+]

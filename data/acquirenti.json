@@ -1,0 +1,36 @@
+[
+ {
+  "CF": "TSTACQ90A01H223B",
+  "nominativo": {
+   "nome": "Marco",
+   "cognome": "Verdi"
+  },
+  "mail": "marco.verdi@example.com",
+  "telefono": "3330000001",
+  "data_registrazione": "2026-09-01",
+  "indirizzo": {
+   "via": "Via Roma",
+   "n_civico": "10",
+   "CAP": "42121",
+   "città": "Reggio nell'Emilia",
+   "provincia": "RE"
+  }
+ },
+ {
+  "CF": "TSTACQ91B02H223C",
+  "nominativo": {
+   "nome": "Sara",
+   "cognome": "Neri"
+  },
+  "mail": "sara.neri@example.com",
+  "telefono": "3330000002",
+  "data_registrazione": "2026-09-15",
+  "indirizzo": {
+   "via": "Via Emilia",
+   "n_civico": "5",
+   "CAP": "41121",
+   "città": "Modena",
+   "provincia": "MO"
+  }
+ }
+]

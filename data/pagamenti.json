@@ -1,0 +1,20 @@
+[
+ {
+  "id_pagamento": "P1",
+  "importo": 44.9,
+  "metodo_pagamento": "carta",
+  "stato": "completato",
+  "data_pagamento": "2026-10-22",
+  "codice_transazione": "TX-0001",
+  "id_ordine": "O1"
+ },
+ {
+  "id_pagamento": "P2",
+  "importo": 241.5,
+  "metodo_pagamento": "PayPal",
+  "stato": "completato",
+  "data_pagamento": "2026-10-30",
+  "codice_transazione": "TX-0002",
+  "id_ordine": "O2"
+ }
+]

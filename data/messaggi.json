@@ -1,0 +1,35 @@
+[
+ {
+  "id_messaggio": "M1",
+  "testo": "È ancora disponibile?",
+  "data_ora": "2026-11-03 10:15",
+  "letto": true,
+  "id_articolo": "A1",
+  "CF_acquirente": "TSTACQ90A01H223B",
+  "id_venditore": "V1",
+  "data_risposta": "2026-11-03",
+  "testo_risposta": "Sì, è disponibile."
+ },
+ {
+  "id_messaggio": "M2",
+  "testo": "Puoi fare uno sconto?",
+  "data_ora": "2026-11-04 18:40",
+  "letto": false,
+  "id_articolo": "A1",
+  "CF_acquirente": "TSTACQ91B02H223C",
+  "id_venditore": null,
+  "data_risposta": null,
+  "testo_risposta": null
+ },
+ {
+  "id_messaggio": "M3",
+  "testo": "Quanto è lunga la lampada?",
+  "data_ora": "2026-11-11 09:05",
+  "letto": true,
+  "id_articolo": "A5",
+  "CF_acquirente": "TSTACQ90A01H223B",
+  "id_venditore": "V1",
+  "data_risposta": "2026-11-11",
+  "testo_risposta": "Circa 45 cm."
+ }
+]

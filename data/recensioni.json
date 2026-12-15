@@ -1,0 +1,20 @@
+[
+ {
+  "id_recensione": "R1",
+  "titolo": "Tutto perfetto",
+  "voto": 5,
+  "contenuto": "Scarpe come da foto, spedizione veloce.",
+  "data_recensione": "2026-10-30",
+  "id_ordine": "O1",
+  "id_venditore": "V1"
+ },
+ {
+  "id_recensione": "R2",
+  "titolo": "Ottimo venditore",
+  "voto": 4,
+  "contenuto": "Prodotti funzionanti, imballo un po' scarso.",
+  "data_recensione": "2026-11-12",
+  "id_ordine": "O2",
+  "id_venditore": "V2"
+ }
+]

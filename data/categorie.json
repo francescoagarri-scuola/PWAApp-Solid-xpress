@@ -1,0 +1,14 @@
+[
+ {
+  "nome": "Abbigliamento",
+  "descrizione": "Vestiti e accessori usati"
+ },
+ {
+  "nome": "Elettronica",
+  "descrizione": "Dispositivi e accessori"
+ },
+ {
+  "nome": "Casa",
+  "descrizione": "Oggetti per la casa"
+ }
+]

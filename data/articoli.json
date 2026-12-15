@@ -1,0 +1,74 @@
+[
+ {
+  "id_articolo": "A1",
+  "titolo": "Giacca di jeans M",
+  "descrizione": "Giacca in denim, taglia M, poco usata.",
+  "condizione": "usato",
+  "prezzo": 25,
+  "quantità": 1,
+  "id_sottocategoria": "S1",
+  "id_venditore": "V1",
+  "data_pubblicazione": "2026-11-02",
+  "stato_annuncio": "attivo"
+ },
+ {
+  "id_articolo": "A2",
+  "titolo": "Sneakers bianche 42",
+  "descrizione": "Sneakers bianche numero 42.",
+  "condizione": "usato",
+  "prezzo": 40,
+  "quantità": 1,
+  "id_sottocategoria": "S2",
+  "id_venditore": "V1",
+  "data_pubblicazione": "2026-10-20",
+  "stato_annuncio": "venduto"
+ },
+ {
+  "id_articolo": "A3",
+  "titolo": "Cuffie wireless",
+  "descrizione": "Cuffie bluetooth con custodia.",
+  "condizione": "ricondizionato",
+  "prezzo": 55,
+  "quantità": 1,
+  "id_sottocategoria": "S3",
+  "id_venditore": "V2",
+  "data_pubblicazione": "2026-10-25",
+  "stato_annuncio": "venduto"
+ },
+ {
+  "id_articolo": "A4",
+  "titolo": "Smartphone 128 GB",
+  "descrizione": "Smartphone ricondizionato, batteria nuova.",
+  "condizione": "ricondizionato",
+  "prezzo": 180,
+  "quantità": 1,
+  "id_sottocategoria": "S4",
+  "id_venditore": "V2",
+  "data_pubblicazione": "2026-10-28",
+  "stato_annuncio": "venduto"
+ },
+ {
+  "id_articolo": "A5",
+  "titolo": "Lampada da tavolo",
+  "descrizione": "Lampada in metallo, luce regolabile.",
+  "condizione": "usato",
+  "prezzo": 12,
+  "quantità": 2,
+  "id_sottocategoria": "S5",
+  "id_venditore": "V1",
+  "data_pubblicazione": "2026-11-10",
+  "stato_annuncio": "attivo"
+ },
+ {
+  "id_articolo": "A6",
+  "titolo": "Zaino da scuola",
+  "descrizione": "Zaino mai usato, con cartellino.",
+  "condizione": "nuovo",
+  "prezzo": 18,
+  "quantità": 3,
+  "id_sottocategoria": "S6",
+  "id_venditore": "V2",
+  "data_pubblicazione": "2026-11-12",
+  "stato_annuncio": "attivo"
+ }
+]

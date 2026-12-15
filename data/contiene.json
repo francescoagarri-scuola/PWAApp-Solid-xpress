@@ -1,0 +1,20 @@
+[
+ {
+  "id_ordine": "O1",
+  "id_articolo": "A2",
+  "quantità": 1,
+  "prezzo_unitario": 40
+ },
+ {
+  "id_ordine": "O2",
+  "id_articolo": "A3",
+  "quantità": 1,
+  "prezzo_unitario": 55
+ },
+ {
+  "id_ordine": "O2",
+  "id_articolo": "A4",
+  "quantità": 1,
+  "prezzo_unitario": 180
+ }
+]
