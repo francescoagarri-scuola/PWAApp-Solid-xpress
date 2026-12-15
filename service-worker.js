@@ -3,7 +3,7 @@
 // e si usa la cache solo se si e' offline.
 // Quando cambi un file dell'app, aumenta il numero di CACHE_VERSION.
 
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = `solid-xpress-${CACHE_VERSION}`;
 
 // Percorsi relativi alla posizione di questo file, cosi' funzionano
@@ -13,6 +13,7 @@ const FILE_DA_SALVARE = [
   "./index.html",
   "./css/style.css",
   "./js/app.js",
+  "./js/config.js",
   "./manifest.json",
   "./data/acquirenti.json",
   "./data/articoli.json",

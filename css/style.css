@@ -21,3 +21,4 @@ a { color:var(--acc); }
 .filtri { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:1rem; }
 .filtri input, .filtri select { padding:.5rem .6rem; border:1px solid var(--bordo); border-radius:.4rem; font:inherit; flex:1 1 10rem; }
 dl { display:grid; grid-template-columns:max-content 1fr; gap:.2rem 1rem; margin:0; } dt { color:var(--grigio); } dd { margin:0; }
+footer { text-align:center; color:var(--grigio); font-size:.8rem; padding:1rem; }

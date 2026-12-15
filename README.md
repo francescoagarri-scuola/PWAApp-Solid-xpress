@@ -19,9 +19,14 @@ Il diagramma è in [`docs/schema_ER_corretto.pdf`](docs/schema_ER_corretto.pdf),
 
 ## Struttura
 - `index.html`, `css/style.css`, `js/app.js`: interfaccia e logica (JavaScript puro, nessun framework)
-- `data/`: un file JSON per ogni entità (`articoli`, `venditori`, `acquirenti`, `ordini`, ...) e uno per ogni relazione N:N (`salva`, `contiene`). I dati sono inventati
+- `sql/`: script per creare il database su Supabase (tabelle, sola lettura, dati di esempio)
+- `js/config.js`: indirizzo del progetto Supabase e chiave pubblica
+- `data/`: ripiego se il database non risponde, un file JSON per ogni entità (`articoli`, `venditori`, `acquirenti`, `ordini`, ...) e uno per ogni relazione N:N (`salva`, `contiene`). I dati sono inventati
 - `img/`: foto di esempio (SVG segnaposto)
 - `manifest.json`, `service-worker.js`, `icons/`: parte PWA
+
+## Database
+L'app legge i dati da un database Postgres su Supabase tramite l'API REST (solo lettura). Se il database non è raggiungibile, usa i file JSON in `data/`; in fondo alla pagina è indicata la fonte dei dati. Le tabelle sono create con gli script in `sql/`, da eseguire nell'ordine 01, 03, 02 nell'SQL Editor di Supabase.
 
 ## Come il database diventa JSON
 Ogni entità è un file con gli attributi dell'E/R, con questi nomi esatti. Le relazioni 1:N sono rappresentate con una chiave esterna nel file dell'entità con cardinalità (1,1), che ha il nome della chiave a cui rimanda: per esempio `id_venditore` in `articoli.json` e `CF_acquirente` in `ordini.json`. Gli attributi composti (`nominativo`, `indirizzo`) sono oggetti annidati. Le relazioni N:N hanno una tabella propria con le due chiavi e gli attributi della relazione.

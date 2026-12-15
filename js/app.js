@@ -92,15 +92,52 @@ function mostra() {
   window.scrollTo(0, 0);
 }
 
+// Nome della tabella su Supabase per ogni file JSON dell'app.
+const TABELLE = { categorie:"categoria", sottocategorie:"sottocategoria", foto:"foto", articoli:"articolo", acquirenti:"acquirente",
+  venditori:"venditore", messaggi:"messaggio", recensioni:"recensione", ordini:"ordine", pagamenti:"pagamento",
+  spedizioni:"spedizione", salva:"salva", contiene:"contiene" };
+
+// Riporta le righe del database (minuscole, colonne piatte) alla forma usata dall'app.
+function daSupabase(nome, righe) {
+  return righe.map((r) => {
+    const o = { ...r };
+    if ("cf" in o) { o.CF = o.cf; delete o.cf; }
+    if ("cf_acquirente" in o) { o.CF_acquirente = o.cf_acquirente; delete o.cf_acquirente; }
+    if ("quantita" in o) { o["quantità"] = o.quantita; delete o.quantita; }
+    if (nome === "venditori" || nome === "acquirenti") {
+      o.nominativo = { nome: o.nome, cognome: o.cognome };
+      o.indirizzo = { via: o.via, n_civico: o.n_civico, CAP: o.cap, città: o.citta, provincia: o.provincia };
+      ["nome", "cognome", "via", "n_civico", "cap", "citta", "provincia"].forEach((k) => delete o[k]);
+    }
+    if (o.data_ora) o.data_ora = o.data_ora.replace("T", " ").slice(0, 16);
+    return o;
+  });
+}
+
+async function daDatabase() {
+  const r = await Promise.all(NOMI.map((n) =>
+    fetch(`${SUPABASE_URL}/rest/v1/${TABELLE[n]}?select=*`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, signal: AbortSignal.timeout(8000) })
+      .then((x) => { if (!x.ok) throw new Error(`${TABELLE[n]}: errore ${x.status}`); return x.json(); })));
+  NOMI.forEach((n, i) => (db[n] = daSupabase(n, r[i])));
+}
+
+async function daJson() {
+  const r = await Promise.all(NOMI.map((n) => fetch(`data/${n}.json`).then((x) => x.json())));
+  NOMI.forEach((n, i) => (db[n] = r[i]));
+}
+
 async function avvia() {
+  let fonte = "database Supabase";
   try {
-    const r = await Promise.all(NOMI.map((n) => fetch(`data/${n}.json`).then((x) => x.json())));
-    NOMI.forEach((n, i) => (db[n] = r[i]));
-    window.addEventListener("hashchange", mostra);
-    mostra();
+    await daDatabase();
   } catch (e) {
-    app.textContent = "Impossibile caricare i dati: " + e.message;
+    console.warn("Supabase non disponibile, uso i file JSON:", e.message);
+    fonte = "file JSON locali (database non raggiungibile)";
+    try { await daJson(); } catch (e2) { app.textContent = "Impossibile caricare i dati: " + e2.message; return; }
   }
+  document.getElementById("fonte").textContent = "Dati: " + fonte;
+  window.addEventListener("hashchange", mostra);
+  mostra();
 }
 avvia();
 
