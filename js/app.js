@@ -1,4 +1,4 @@
-// Solid Xpress: legge i JSON in data/ (uno per entita' dell'E/R) e li mostra.
+// Solid Xpress: legge i dati (Supabase, oppure i JSON in data/) e li mostra.
 const NOMI = ["categorie","sottocategorie","foto","articoli","acquirenti","venditori","messaggi","recensioni","ordini","pagamenti","spedizioni","salva","contiene"];
 const db = {};
 const app = document.getElementById("app");
@@ -9,63 +9,126 @@ const dt = (d) => d ? new Date(d.replace(" ", "T")).toLocaleDateString("it-IT") 
 const trova = (tab, chiave, v) => db[tab].find((r) => r[chiave] === v);
 const filtra = (tab, chiave, v) => db[tab].filter((r) => r[chiave] === v);
 const persona = (p) => p ? `${p.nominativo.nome} ${p.nominativo.cognome}` : "";
-const indirizzo = (i) => `${i.via} ${i.n_civico}, ${i.CAP} ${i.città} (${i.provincia})`;
 const foto = (a) => filtra("foto", "id_articolo", a.id_articolo).sort((x, y) => x.ordine - y.ordine);
 const sotto = (a) => trova("sottocategorie", "id_sottocategoria", a.id_sottocategoria);
 const stato = (a) => `<span class="badge ${esc(a.stato_annuncio)}">${esc(a.stato_annuncio)}</span>`;
+const stelle = (n) => "★".repeat(Math.round(n || 0)) + "☆".repeat(5 - Math.round(n || 0));
+const conta = (f) => db.articoli.filter(f).length;
+const nonTrovato = () => `<h1>Pagina non trovata</h1><a href="#/">Torna alla home</a>`;
+const linkV = (v) => `<a href="#/venditore/${esc(v.id_venditore)}">${esc(persona(v))}</a>`;
+
+const ORDINA = {
+  recenti: ["Più recenti", (a, b) => b.data_pubblicazione.localeCompare(a.data_pubblicazione)],
+  prezzo_asc: ["Prezzo crescente", (a, b) => a.prezzo - b.prezzo],
+  prezzo_desc: ["Prezzo decrescente", (a, b) => b.prezzo - a.prezzo],
+};
+const opzOrdina = Object.entries(ORDINA).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join("");
+const opzioni = (l) => l.map((x) => `<option>${esc(x)}</option>`).join("");
 
 function card(a) {
   const f = foto(a)[0], s = sotto(a);
-  return `<a class="card" href="#/articolo/${esc(a.id_articolo)}">
-    ${f ? `<img src="${esc(f.url)}" alt="${esc(f.didascalia)}">` : ""}
-    <div><b>${esc(a.titolo)}</b><span class="prezzo">${eur(a.prezzo)}</span><br>
-    <span class="muto">${esc(s.categoria)} › ${esc(s.nome)} · ${esc(a.condizione)}</span><br>${stato(a)}</div></a>`;
+  return `<a class="card ${a.stato_annuncio === "venduto" ? "venduto" : ""}" href="#/articolo/${esc(a.id_articolo)}">
+    ${f ? `<img src="${esc(f.url)}" alt="${esc(f.didascalia)}" loading="lazy">` : ""}
+    <div><span class="muto">${esc(s.nome)} · ${esc(a.condizione)}</span><b>${esc(a.titolo)}</b>
+    <span class="prezzo">${eur(a.prezzo)}</span> ${stato(a)}</div></a>`;
 }
 
-function elenco() {
-  return `<h1>Articoli</h1><div class="griglia">${db.articoli.map(card).join("")}</div>`;
+// Griglia di articoli con menu per ordinare.
+function lista(el, articoli) {
+  el.innerHTML = `<div class="barra"><span class="muto" id="conta"></span><select id="ord" aria-label="Ordina">${opzOrdina}</select></div><div class="griglia" id="gr"></div>`;
+  const agg = () => {
+    const r = [...articoli].sort(ORDINA[el.querySelector("#ord").value][1]);
+    el.querySelector("#conta").textContent = `${r.length} articol${r.length === 1 ? "o" : "i"}`;
+    el.querySelector("#gr").innerHTML = r.map(card).join("") || `<p class="muto">Nessun articolo.</p>`;
+  };
+  el.querySelector("#ord").addEventListener("input", agg);
+  agg();
+}
+
+function home() {
+  const ultimi = [...db.articoli].sort(ORDINA.recenti[1]).slice(0, 6);
+  const cats = db.categorie.map((c) => `<a class="cat" href="#/categoria/${encodeURIComponent(c.nome)}"><b>${esc(c.nome)}</b>
+    <span class="muto">${esc(c.descrizione)}</span><span class="badge">${conta((a) => sotto(a).categoria === c.nome)} articoli</span></a>`).join("");
+  return `<section class="hero"><h1>Dai una seconda vita alle cose</h1>
+    <p>Compra e vendi oggetti usati: ${db.articoli.length} articoli di ${db.venditori.length} venditori.</p><a class="btn" href="#/cerca">Cerca un articolo</a></section>
+    <h2>Categorie</h2><div class="griglia cats">${cats}</div>
+    <h2>Ultimi articoli</h2><div class="griglia">${ultimi.map(card).join("")}</div>`;
+}
+
+function categoria(nome, sub) {
+  const c = trova("categorie", "nome", nome);
+  if (!c) { app.innerHTML = nonTrovato(); return; }
+  const base = `#/categoria/${encodeURIComponent(nome)}`;
+  const chip = (href, t, att) => `<a class="chip ${att ? "attivo" : ""}" href="${href}">${t}</a>`;
+  const chips = chip(base, "Tutte", !sub) + filtra("sottocategorie", "categoria", nome).map((s) =>
+    chip(`${base}/${esc(s.id_sottocategoria)}`, `${esc(s.nome)} (${conta((a) => a.id_sottocategoria === s.id_sottocategoria)})`, s.id_sottocategoria === sub)).join("");
+  app.innerHTML = `<p class="brc"><a href="#/">Home</a> › ${esc(nome)}</p><h1>${esc(nome)}</h1><p class="muto">${esc(c.descrizione)}</p>
+    <div class="chips">${chips}</div><div id="lista"></div>`;
+  lista(app.querySelector("#lista"), db.articoli.filter((a) => sub ? a.id_sottocategoria === sub : sotto(a).categoria === nome));
 }
 
 function dettaglio(id) {
   const a = trova("articoli", "id_articolo", id);
-  if (!a) return `<h1>Articolo non trovato</h1><a href="#/">Torna all'elenco</a>`;
+  if (!a) return nonTrovato();
   const s = sotto(a), v = trova("venditori", "id_venditore", a.id_venditore);
   const msg = filtra("messaggi", "id_articolo", id).map((m) => {
     const chi = trova("acquirenti", "CF", m.CF_acquirente);
     return `<div class="box"><b>${esc(persona(chi))}</b> <span class="muto">${esc(m.data_ora)}${m.letto ? "" : " · non letto"}</span>
-      <p>${esc(m.testo)}</p>${m.testo_risposta ? `<p class="muto">Risposta di ${esc(persona(trova("venditori","id_venditore",m.id_venditore)))} (${dt(m.data_risposta)}): ${esc(m.testo_risposta)}</p>` : ""}</div>`;
+      <p>${esc(m.testo)}</p>${m.testo_risposta ? `<p class="risposta">${esc(persona(trova("venditori", "id_venditore", m.id_venditore)))} (${dt(m.data_risposta)}): ${esc(m.testo_risposta)}</p>` : ""}</div>`;
   }).join("") || `<p class="muto">Nessun messaggio.</p>`;
-  const salvato = filtra("salva", "id_articolo", id).map((r) => `${esc(persona(trova("acquirenti","CF",r.CF_acquirente)))} (${dt(r.data_salvataggio)}${r.nota ? ", " + esc(r.nota) : ""})`).join("; ");
+  const salvato = filtra("salva", "id_articolo", id).map((r) => `${esc(persona(trova("acquirenti", "CF", r.CF_acquirente)))} (${dt(r.data_salvataggio)}${r.nota ? ", " + esc(r.nota) : ""})`).join("; ");
   const ordini = filtra("contiene", "id_articolo", id).map((c) => `<a href="#/ordini">${esc(c.id_ordine)}</a>`).join(", ");
-  return `<p><a href="#/">← Articoli</a></p><h1>${esc(a.titolo)} ${stato(a)}</h1>
+  const simili = db.articoli.filter((x) => x.id_sottocategoria === a.id_sottocategoria && x.id_articolo !== id);
+  return `<p class="brc"><a href="#/">Home</a> › <a href="#/categoria/${encodeURIComponent(s.categoria)}">${esc(s.categoria)}</a> › <a href="#/categoria/${encodeURIComponent(s.categoria)}/${esc(s.id_sottocategoria)}">${esc(s.nome)}</a></p>
+    <h1>${esc(a.titolo)} ${stato(a)}</h1>
     <div class="foto">${foto(a).map((f) => `<img src="${esc(f.url)}" alt="${esc(f.didascalia)}" title="${esc(f.didascalia)}">`).join("")}</div>
-    <div class="box"><p>${esc(a.descrizione)}</p><dl>
-      <dt>Prezzo</dt><dd class="prezzo">${eur(a.prezzo)}</dd><dt>Quantità</dt><dd>${esc(a["quantità"])}</dd>
-      <dt>Condizione</dt><dd>${esc(a.condizione)}</dd><dt>Categoria</dt><dd>${esc(s.categoria)} › ${esc(s.nome)}</dd>
-      <dt>Venditore</dt><dd>${esc(persona(v))} · voto medio ${esc(v.valutazione_media)} · ${esc(v.indirizzo.città)}</dd>
+    <div class="box"><p class="prezzo grande">${eur(a.prezzo)}</p><p>${esc(a.descrizione)}</p><dl>
+      <dt>Condizione</dt><dd>${esc(a.condizione)}</dd><dt>Disponibili</dt><dd>${esc(a["quantità"])}</dd>
+      <dt>Venditore</dt><dd>${linkV(v)} · <span class="stelle">${stelle(v.valutazione_media)}</span> ${esc(v.valutazione_media ?? "n.d.")}</dd>
       <dt>Pubblicato il</dt><dd>${dt(a.data_pubblicazione)}</dd>
       <dt>Salvato da</dt><dd>${salvato || "nessuno"}</dd><dt>Negli ordini</dt><dd>${ordini || "nessuno"}</dd></dl></div>
-    <h2>Messaggi</h2>${msg}`;
+    <h2>Messaggi</h2>${msg}
+    ${simili.length ? `<h2>Articoli simili</h2><div class="griglia">${simili.map(card).join("")}</div>` : ""}`;
+}
+
+function venditore(id) {
+  const v = trova("venditori", "id_venditore", id);
+  if (!v) { app.innerHTML = nonTrovato(); return; }
+  const rec = filtra("recensioni", "id_venditore", id).sort((a, b) => b.data_recensione.localeCompare(a.data_recensione));
+  const recHtml = rec.map((r) => {
+    const chi = trova("acquirenti", "CF", trova("ordini", "id_ordine", r.id_ordine).CF_acquirente);
+    return `<div class="box"><span class="stelle">${stelle(r.voto)}</span> <b>${esc(r.titolo)}</b><p>${esc(r.contenuto)}</p>
+      <span class="muto">${esc(persona(chi))} · ${dt(r.data_recensione)}</span></div>`;
+  }).join("") || `<p class="muto">Nessuna recensione.</p>`;
+  const art = filtra("articoli", "id_venditore", id);
+  app.innerHTML = `<p class="brc"><a href="#/">Home</a> › Venditore</p>
+    <div class="profilo"><div class="avatar">${esc(v.nominativo.nome[0] + v.nominativo.cognome[0])}</div><div><h1>${esc(persona(v))}</h1>
+    <p class="muto">${esc(v.indirizzo.città)} (${esc(v.indirizzo.provincia)}) · iscritto dal ${dt(v.data_registrazione)}</p>
+    <p><span class="stelle">${stelle(v.valutazione_media)}</span> ${esc(v.valutazione_media ?? "n.d.")} su 5 · ${rec.length} recension${rec.length === 1 ? "e" : "i"}</p></div></div>
+    <h2>Articoli in vendita (${art.length})</h2><div id="lista"></div><h2>Recensioni ricevute</h2>${recHtml}`;
+  lista(app.querySelector("#lista"), art);
 }
 
 function ricerca() {
-  const opz = (l) => l.map((x) => `<option>${esc(x)}</option>`).join("");
   app.innerHTML = `<h1>Cerca</h1><div class="filtri">
     <input id="q" type="search" placeholder="Cerca per titolo o descrizione">
-    <select id="cat"><option value="">Tutte le categorie</option>${opz(db.categorie.map((c) => c.nome))}</select>
-    <select id="cond"><option value="">Ogni condizione</option>${opz(["nuovo","usato","ricondizionato"])}</select>
-    <select id="st"><option value="">Ogni stato</option>${opz(["attivo","venduto","sospeso"])}</select></div>
+    <select id="cat"><option value="">Tutte le categorie</option>${opzioni(db.categorie.map((c) => c.nome))}</select>
+    <select id="cond"><option value="">Ogni condizione</option>${opzioni(["nuovo", "usato", "ricondizionato"])}</select>
+    <select id="st"><option value="">Ogni stato</option>${opzioni(["attivo", "venduto", "sospeso"])}</select>
+    <input id="pmin" type="number" min="0" placeholder="Prezzo min €"><input id="pmax" type="number" min="0" placeholder="Prezzo max €">
+    <select id="ord" aria-label="Ordina">${opzOrdina}</select></div>
     <p class="muto" id="n"></p><div class="griglia" id="ris"></div>`;
-  const aggiorna = () => {
-    const q = app.querySelector("#q").value.toLowerCase(), cat = app.querySelector("#cat").value;
-    const cond = app.querySelector("#cond").value, st = app.querySelector("#st").value;
+  const val = (i) => app.querySelector(i).value;
+  const agg = () => {
+    const q = val("#q").toLowerCase(), pmin = val("#pmin") === "" ? -Infinity : +val("#pmin"), pmax = val("#pmax") === "" ? Infinity : +val("#pmax");
     const r = db.articoli.filter((a) => (`${a.titolo} ${a.descrizione}`).toLowerCase().includes(q)
-      && (!cat || sotto(a).categoria === cat) && (!cond || a.condizione === cond) && (!st || a.stato_annuncio === st));
+      && (!val("#cat") || sotto(a).categoria === val("#cat")) && (!val("#cond") || a.condizione === val("#cond"))
+      && (!val("#st") || a.stato_annuncio === val("#st")) && a.prezzo >= pmin && a.prezzo <= pmax).sort(ORDINA[val("#ord")][1]);
     app.querySelector("#n").textContent = `${r.length} risultati`;
-    app.querySelector("#ris").innerHTML = r.map(card).join("");
+    app.querySelector("#ris").innerHTML = r.map(card).join("") || `<p class="muto">Nessun articolo con questi filtri.</p>`;
   };
-  app.querySelectorAll(".filtri input, .filtri select").forEach((e) => e.addEventListener("input", aggiorna));
-  aggiorna();
+  app.querySelectorAll(".filtri input, .filtri select").forEach((e) => e.addEventListener("input", agg));
+  agg();
 }
 
 function ordini() {
@@ -75,20 +138,24 @@ function ordini() {
       return `<li><a href="#/articolo/${esc(a.id_articolo)}">${esc(a.titolo)}</a> × ${esc(c["quantità"])} a ${eur(c.prezzo_unitario)}</li>`;
     }).join("");
     const pag = filtra("pagamenti", "id_ordine", o.id_ordine).map((p) => `${eur(p.importo)} con ${esc(p.metodo_pagamento)} (${esc(p.stato)}, ${dt(p.data_pagamento)})`).join("; ");
-    const sped = filtra("spedizioni", "id_ordine", o.id_ordine).map((s) => `${esc(s.corriere)} ${esc(s.codice_tracking)}, ${esc(s.stato_spedizione)}, da ${esc(persona(trova("venditori","id_venditore",s.id_venditore)))} a ${esc(s.indirizzo_consegna)}`).join("<br>");
-    const rec = filtra("recensioni", "id_ordine", o.id_ordine).map((r) => `${"★".repeat(r.voto)} <b>${esc(r.titolo)}</b>: ${esc(r.contenuto)}`).join("<br>");
+    const sped = filtra("spedizioni", "id_ordine", o.id_ordine).map((s) => `${esc(s.corriere)} ${esc(s.codice_tracking)}, ${esc(s.stato_spedizione)}, da ${linkV(trova("venditori", "id_venditore", s.id_venditore))} a ${esc(s.indirizzo_consegna)}`).join("<br>");
+    const rec = filtra("recensioni", "id_ordine", o.id_ordine).map((r) => `<span class="stelle">${stelle(r.voto)}</span> <b>${esc(r.titolo)}</b>: ${esc(r.contenuto)}`).join("<br>");
     return `<div class="box"><b>Ordine ${esc(o.id_ordine)}</b> ${dt(o.data_ordine)} <span class="badge">${esc(o.stato_ordine)}</span>
-      <p class="muto">Acquirente: ${esc(persona(trova("acquirenti","CF",o.CF_acquirente)))}${o.note ? " · Note: " + esc(o.note) : ""}</p>
+      <p class="muto">Acquirente: ${esc(persona(trova("acquirenti", "CF", o.CF_acquirente)))}${o.note ? " · Note: " + esc(o.note) : ""}</p>
       <ul>${righe}</ul><dl><dt>Totale</dt><dd class="prezzo">${eur(o.importo_totale)}</dd>
       <dt>Pagamento</dt><dd>${pag}</dd><dt>Spedizione</dt><dd>${sped}</dd><dt>Recensione</dt><dd>${rec || "nessuna"}</dd></dl></div>`;
   }).join("");
 }
 
 function mostra() {
-  const [, vista, id] = location.hash.split("/");
-  document.querySelectorAll("nav a").forEach((l) => l.classList.toggle("attivo", l.dataset.v === (vista || "")));
+  const [, vista, id, sub] = location.hash.split("/");
+  const sez = vista === "cerca" || vista === "ordini" ? vista : "";
+  document.querySelectorAll("nav a").forEach((l) => l.classList.toggle("attivo", l.dataset.v === sez));
+  const x = decodeURIComponent(id || "");
   if (vista === "cerca") ricerca();
-  else app.innerHTML = vista === "articolo" ? dettaglio(decodeURIComponent(id || "")) : vista === "ordini" ? ordini() : elenco();
+  else if (vista === "categoria") categoria(x, sub);
+  else if (vista === "venditore") venditore(x);
+  else app.innerHTML = vista === "articolo" ? dettaglio(x) : vista === "ordini" ? ordini() : home();
   window.scrollTo(0, 0);
 }
 

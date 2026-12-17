@@ -9,9 +9,11 @@ Mostra i dati del database organizzati secondo le entità dell'E/R. L'app è ins
 
 | Pagina | Percorso | Contenuto |
 |---|---|---|
-| Elenco | `#/` | Tutti gli articoli, con foto, prezzo, categoria e stato |
-| Dettaglio | `#/articolo/ID` | Foto, dati, venditore, messaggi con risposte, chi l'ha salvato, ordini |
-| Ricerca | `#/cerca` | Ricerca per testo, con filtri per categoria, condizione e stato |
+| Home | `#/` | Presentazione, categorie con numero di articoli, ultimi articoli |
+| Categoria | `#/categoria/NOME[/ID_SOTTOCATEGORIA]` | Articoli di una categoria o sottocategoria, con ordinamento |
+| Dettaglio | `#/articolo/ID` | Foto, dati, venditore, messaggi con risposte, chi l'ha salvato, ordini, articoli simili |
+| Venditore | `#/venditore/ID` | Profilo, valutazione media, articoli in vendita, recensioni ricevute |
+| Ricerca | `#/cerca` | Testo, categoria, condizione, stato, fascia di prezzo, ordinamento per prezzo o data |
 | Ordini | `#/ordini` | Ordini con articoli, pagamenti, spedizioni e recensioni |
 
 ## Diagramma E/R
