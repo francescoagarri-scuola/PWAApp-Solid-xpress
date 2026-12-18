@@ -27,9 +27,9 @@ Un account ha **un solo ruolo**, scelto alla registrazione: **acquirente** (pref
 Tema scuro o chiaro in automatico secondo il dispositivo, pagina iniziale con presentazione animata, categorie a riquadri, animazioni alla comparsa degli elementi (disattivate se il sistema chiede meno movimento), menu in basso sul telefono. Le foto di esempio in `img/` sono segnaposto generati; le foto degli articoli pubblicati dagli utenti stanno su Supabase Storage.
 
 ## Diagramma E/R
-Il diagramma è in [`docs/schema_ER_corretto.pdf`](docs/schema_ER_corretto.pdf), insieme alle relazioni e alle cardinalità.
+Il diagramma aggiornato è in [`docs/schema_ER_v2.pdf`](docs/schema_ER_v2.pdf), insieme alle relazioni, alle cardinalità e alle note sulle scelte di progetto. La versione precedente resta in [`docs/schema_ER_corretto.pdf`](docs/schema_ER_corretto.pdf).
 
-**Unica aggiunta al modello per gli account:** l'attributo `user_id` (collegamento all'utente di Supabase Auth) su `VENDITORE` e `ACQUIRENTE`. È opzionale e unico: i dati di esempio non ce l'hanno.
+**Unica aggiunta al modello per gli account (versione 2):** l'attributo `user_id` (collegamento all'utente di Supabase Auth) su `VENDITORE` e `ACQUIRENTE`. È opzionale e unico: i dati di esempio non ce l'hanno.
 
 ## Struttura
 - `index.html`, `css/style.css`: pagina e grafica
