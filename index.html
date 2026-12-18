@@ -18,11 +18,20 @@
       <a href="#/" data-v="">Home</a>
       <a href="#/cerca" data-v="cerca">Cerca</a>
       <a href="#/ordini" data-v="ordini">Ordini</a>
+      <a href="#/accedi" data-v="account" id="lnk-account" hidden>Accedi</a>
     </nav>
+    <a class="carrello" href="#/carrello" id="lnk-carrello" aria-label="Carrello" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></g></svg>
+      <span class="n" hidden>0</span>
+    </a>
   </header>
   <main id="app"><div class="griglia"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main>
   <footer id="fonte"></footer>
+  <div id="avvisi" class="avvisi" aria-live="polite"></div>
   <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/utente.js"></script>
+  <script src="js/acquisti.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
