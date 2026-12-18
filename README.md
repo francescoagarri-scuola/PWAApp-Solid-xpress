@@ -16,6 +16,9 @@ Mostra i dati del database organizzati secondo le entità dell'E/R. L'app è ins
 | Ricerca | `#/cerca` | Testo, categoria, condizione, stato, fascia di prezzo, ordinamento per prezzo o data |
 | Ordini | `#/ordini` | Ordini con articoli, pagamenti, spedizioni e recensioni |
 
+## Grafica
+Tema scuro o chiaro in automatico secondo il dispositivo, pagina iniziale con presentazione animata, categorie a riquadri, animazioni alla comparsa degli elementi (disattivate se il sistema chiede meno movimento), menu in basso sul telefono. Le foto in `img/` sono segnaposto generati: per usare foto vere si sostituiscono i file e si aggiorna la colonna `url` della tabella `foto` (e il file `data/foto.json`).
+
 ## Diagramma E/R
 Il diagramma è in [`docs/schema_ER_corretto.pdf`](docs/schema_ER_corretto.pdf), insieme alle relazioni e alle cardinalità.
 

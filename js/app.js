@@ -28,7 +28,7 @@ const opzioni = (l) => l.map((x) => `<option>${esc(x)}</option>`).join("");
 function card(a) {
   const f = foto(a)[0], s = sotto(a);
   return `<a class="card ${a.stato_annuncio === "venduto" ? "venduto" : ""}" href="#/articolo/${esc(a.id_articolo)}">
-    ${f ? `<img src="${esc(f.url)}" alt="${esc(f.didascalia)}" loading="lazy">` : ""}
+    <div class="ph">${f ? `<img src="${esc(f.url)}" alt="${esc(f.didascalia)}" loading="lazy">` : ""}</div>
     <div><span class="muto">${esc(s.nome)} · ${esc(a.condizione)}</span><b>${esc(a.titolo)}</b>
     <span class="prezzo">${eur(a.prezzo)}</span> ${stato(a)}</div></a>`;
 }
@@ -40,6 +40,7 @@ function lista(el, articoli) {
     const r = [...articoli].sort(ORDINA[el.querySelector("#ord").value][1]);
     el.querySelector("#conta").textContent = `${r.length} articol${r.length === 1 ? "o" : "i"}`;
     el.querySelector("#gr").innerHTML = r.map(card).join("") || `<p class="muto">Nessun articolo.</p>`;
+    if (el.dataset.pronto) anima(el.querySelector("#gr")); el.dataset.pronto = "1";
   };
   el.querySelector("#ord").addEventListener("input", agg);
   agg();
@@ -47,12 +48,15 @@ function lista(el, articoli) {
 
 function home() {
   const ultimi = [...db.articoli].sort(ORDINA.recenti[1]).slice(0, 6);
-  const cats = db.categorie.map((c) => `<a class="cat" href="#/categoria/${encodeURIComponent(c.nome)}"><b>${esc(c.nome)}</b>
-    <span class="muto">${esc(c.descrizione)}</span><span class="badge">${conta((a) => sotto(a).categoria === c.nome)} articoli</span></a>`).join("");
-  return `<section class="hero"><h1>Dai una seconda vita alle cose</h1>
-    <p>Compra e vendi oggetti usati: ${db.articoli.length} articoli di ${db.venditori.length} venditori.</p><a class="btn" href="#/cerca">Cerca un articolo</a></section>
-    <h2>Categorie</h2><div class="griglia cats">${cats}</div>
-    <h2>Ultimi articoli</h2><div class="griglia">${ultimi.map(card).join("")}</div>`;
+  const cats = db.categorie.map((c, i) => `<a class="cat" style="--h:${(i * 75 + 215) % 360}" href="#/categoria/${encodeURIComponent(c.nome)}"><b>${esc(c.nome)}</b>
+    <span class="muto">${esc(c.descrizione)}</span><span class="badge">${conta((a) => sotto(a).categoria === c.nome)} ${conta((a) => sotto(a).categoria === c.nome) === 1 ? "articolo" : "articoli"}</span></a>`).join("");
+  return `<section class="hero"><div class="blob b1"></div><div class="blob b2"></div>
+    <span class="eyebrow">Il marketplace dell'usato</span><h1>Dai una <em>seconda vita</em> alle cose</h1>
+    <p>Trova affari tra oggetti usati e ricondizionati, venduti da persone reali.</p>
+    <div class="azioni"><a class="btn" href="#/cerca">Esplora gli articoli</a><a class="btn sec" href="#/ordini">Vedi gli ordini</a></div>
+    <div class="stats"><div><b data-n="${db.articoli.length}">0</b><span>articoli</span></div><div><b data-n="${db.venditori.length}">0</b><span>venditori</span></div><div><b data-n="${db.recensioni.length}">0</b><span>recensioni</span></div></div></section>
+    <h2>Categorie</h2><div class="bento">${cats}</div>
+    <h2>Ultimi arrivi</h2><div class="griglia">${ultimi.map(card).join("")}</div>`;
 }
 
 function categoria(nome, sub) {
@@ -118,6 +122,7 @@ function ricerca() {
     <input id="pmin" type="number" min="0" placeholder="Prezzo min €"><input id="pmax" type="number" min="0" placeholder="Prezzo max €">
     <select id="ord" aria-label="Ordina">${opzOrdina}</select></div>
     <p class="muto" id="n"></p><div class="griglia" id="ris"></div>`;
+  let primo = true; // la prima volta le animazioni le avvia mostra()
   const val = (i) => app.querySelector(i).value;
   const agg = () => {
     const q = val("#q").toLowerCase(), pmin = val("#pmin") === "" ? -Infinity : +val("#pmin"), pmax = val("#pmax") === "" ? Infinity : +val("#pmax");
@@ -126,6 +131,7 @@ function ricerca() {
       && (!val("#st") || a.stato_annuncio === val("#st")) && a.prezzo >= pmin && a.prezzo <= pmax).sort(ORDINA[val("#ord")][1]);
     app.querySelector("#n").textContent = `${r.length} risultati`;
     app.querySelector("#ris").innerHTML = r.map(card).join("") || `<p class="muto">Nessun articolo con questi filtri.</p>`;
+    if (!primo) anima(app.querySelector("#ris")); primo = false;
   };
   app.querySelectorAll(".filtri input, .filtri select").forEach((e) => e.addEventListener("input", agg));
   agg();
@@ -147,6 +153,28 @@ function ordini() {
   }).join("");
 }
 
+// Animazioni: comparsa allo scorrimento e numeri che salgono. Disattivate se l'utente lo chiede.
+function anima(radice = app) {
+  const nums = radice.querySelectorAll("[data-n]");
+  const ridotto = matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window);
+  nums.forEach((e) => {
+    const fine = +e.dataset.n;
+    if (ridotto) { e.textContent = fine; return; }
+    let t0;
+    const passo = (t) => { t0 ??= t; const p = Math.min((t - t0) / 1000, 1); e.textContent = Math.round(fine * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  });
+  if (ridotto) return;
+  const io = new IntersectionObserver((voci) => voci.forEach((v) => {
+    if (!v.isIntersecting) return;
+    v.target.classList.add("in"); io.unobserve(v.target);
+    setTimeout(() => (v.target.style.transitionDelay = ""), 900);
+  }), { threshold: 0.08 });
+  radice.querySelectorAll(".card, .cat, .box, .profilo, .hero, h2").forEach((e, i) => {
+    e.classList.add("reveal"); e.style.transitionDelay = `${(i % 6) * 70}ms`; io.observe(e);
+  });
+}
+
 function mostra() {
   const [, vista, id, sub] = location.hash.split("/");
   const sez = vista === "cerca" || vista === "ordini" ? vista : "";
@@ -157,6 +185,7 @@ function mostra() {
   else if (vista === "venditore") venditore(x);
   else app.innerHTML = vista === "articolo" ? dettaglio(x) : vista === "ordini" ? ordini() : home();
   window.scrollTo(0, 0);
+  anima();
 }
 
 // Nome della tabella su Supabase per ogni file JSON dell'app.
@@ -211,3 +240,5 @@ avvia();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
 }
+
+window.addEventListener("scroll", () => document.querySelector("header").classList.toggle("scroll", scrollY > 8), { passive: true });
